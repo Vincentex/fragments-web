@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fragments 測試</title>
+</head>
+<body>
+  <h1>Fragments</h1>
+
+  <textarea id="content" placeholder="輸入一段文字……"></textarea>
+  <br><br>
+
+  <input id="password" type="password" placeholder="APP_PASSWORD">
+  <br><br>
+
+  <button id="save">儲存到 GitHub</button>
+
+  <p id="status"></p>
+
+  <script>
+    const API_URL = "fragments-api.vincent-minecraft123abc.workers.dev";
+
+    document.getElementById("save").onclick = async () => {
+      const text = document.getElementById("content").value;
+      const password = document.getElementById("password").value;
+      const status = document.getElementById("status");
+
+      if (!text.trim() || !password) {
+        status.textContent = "請輸入文字與密碼";
+        return;
+      }
+
+      status.textContent = "儲存中……";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${password}`
+          },
+          body: JSON.stringify({ text })
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          throw new Error(result.error || "儲存失敗");
+        }
+
+        status.textContent = "儲存成功！";
+        document.getElementById("content").value = "";
+
+      } catch (err) {
+        status.textContent = "錯誤：" + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
