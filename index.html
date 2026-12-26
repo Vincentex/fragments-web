@@ -44,7 +44,20 @@
           body: JSON.stringify({ text })
         });
 
-        const result = await res.json();
+        const raw = await res.text();
+
+        console.log("HTTP Status:", res.status);
+        console.log("Response:", raw);
+        
+        let result;
+        
+        try {
+          result = JSON.parse(raw);
+        } catch {
+          throw new Error(
+            `伺服器沒有回傳 JSON，HTTP ${res.status}：${raw.slice(0, 200)}`
+          );
+        }
 
         if (!res.ok) {
           throw new Error(result.error || "儲存失敗");
